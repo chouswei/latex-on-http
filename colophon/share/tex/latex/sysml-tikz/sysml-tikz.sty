@@ -55,8 +55,8 @@
   },
   body size/.initial=7,
   depth cut/.initial={},
-  view/.initial={},
   title/.initial={},
+  view/.initial={},
   revision/.initial={},
   overrides/.initial={},
   depth/.initial={},
@@ -815,35 +815,29 @@
     \PackageError{sysml-tikz}{flow item cannot sit clear of both ports}{Lengthen the connector or shorten the item. Do not glue the word to a port.}%
   \fi
 }
-%% decorations.markings rotate the canvas to the segment. endleaf-fit
-%% then sets transform shape so type can scale with the picture. That
-%% combination rotates the node with the path: a right-to-left run
-%% draws the string upside down. Keep the mark; drop the rotation.
-\newcommand{\sysml@keepupright}{%
-  \pgftransformresetnontranslations
-}
 %% Upright equals sign, centred on the mark. fill=white gaps the stroke.
 %% The glyph is not rotated: a quarter turn would draw bars as ||.
+%% Reset the markings transform so a right-to-left segment cannot
+%% invert the glyph (SYSMLTIKZ-R32-UPRIGHT, SYSMLTIKZ-R32-BIND).
 \newcommand{\sysml@placeequals}{%
-  \begingroup
-    \sysml@keepupright
-    \node[sysml edge label] (sysml@lab) at (0,0) {=};%
-    \def\sysml@side{centre}%
-    \def\sysml@fill{1}%
-    \sysml@tracelabel{bind}%
-    \edef\sysml@nextname{text on \detokenize\expandafter{\sysml@edgename}}%
-    \sysml@pushnode{edge}{sysml@lab}%
-  \endgroup
+  \pgftransformresetnontranslations
+  \node[sysml edge label] (sysml@lab) at (0,0) {=};%
+  \def\sysml@side{centre}%
+  \def\sysml@fill{1}%
+  \sysml@tracelabel{bind}%
+  \edef\sysml@nextname{text on \detokenize\expandafter{\sysml@edgename}}%
+  \sysml@pushnode{edge}{sysml@lab}%
 }
-%% Text stays upright. A horizontal segment keeps it on the line.
+%% Text stays page-upright for every connector direction, including
+%% right-to-left. A horizontal segment keeps it on the line.
 %% A vertical segment puts it to the right, with no fill.
-%% A path written the other way keeps the same place and the same
-%% page-upright glyph.
+%% Reset the markings transform before the node so the path tangent
+%% cannot rotate the glyphs (SYSMLTIKZ-R32-UPRIGHT).
 \newcommand{\sysml@placetext}[2]{%
   \begingroup
     \pgfmathsetmacro{\sysml@c}{abs(cos(\pgfdecoratedangle))}%
     \pgfmathsetmacro{\sysml@s}{abs(sin(\pgfdecoratedangle))}%
-    \sysml@keepupright
+    \pgftransformresetnontranslations
     \ifsysml@centreonly
       \def\sysml@side{centre}%
       \def\sysml@fill{1}%
@@ -873,18 +867,9 @@
       \pgfpointtransformed{\pgfpointanchor{sysml@lab}{center}}%
       \edef\sysml@lx{\the\pgf@x}%
       \edef\sysml@ly{\the\pgf@y}%
-      \pgfpointtransformed{\pgfpointanchor{sysml@lab}{west}}%
-      \edef\sysml@wx{\the\pgf@x}%
-      \pgfpointtransformed{\pgfpointanchor{sysml@lab}{east}}%
-      \edef\sysml@ex{\the\pgf@x}%
-      \ifdim\sysml@ex>\sysml@wx
-        \def\sysml@upright{1}%
-      \else
-        \def\sysml@upright{0}%
-      \fi
       \pgfmathsetmacro{\sysml@mang}{\pgfdecoratedangle}%
       \typeout{SYSMLMARK #1 rot=0 side=\sysml@side\space x=\sysml@mx\space y=\sysml@my\space ang=\sysml@mang}%
-      \typeout{SYSMLLAB #1 fill=\sysml@fill\space lx=\sysml@lx\space ly=\sysml@ly\space wx=\sysml@wx\space ex=\sysml@ex\space upright=\sysml@upright}%
+      \typeout{SYSMLLAB #1 fill=\sysml@fill\space lx=\sysml@lx\space ly=\sysml@ly}%
     \endgroup
   \fi
 }
@@ -1384,27 +1369,25 @@
   \par\noindent{\fontsize{7}{9}\selectfont n hidden = collapsed parts (not SysML notation)\par}%
 }
 
-%% Human face: title and optional revision id. view, overrides,
-%% depth, and body size stay keys for the worker and are not printed.
-\newcommand{\sysml@heading}{%
+\newcommand{\sysml@humancaption}{%
   \pgfkeysgetvalue{/sysml/title}{\sysml@title}%
   \pgfkeysgetvalue{/sysml/revision}{\sysml@rev}%
   \ifx\sysml@title\@empty
     \ifx\sysml@rev\@empty
     \else
-      \texttt{\sysml@rev}%
+      {\fontsize{7}{9}\selectfont rev \texttt{\sysml@rev}\par}%
     \fi
   \else
-    \sysml@title
     \ifx\sysml@rev\@empty
+      {\fontsize{7}{9}\selectfont \sysml@title\par}%
     \else
-      \quad\texttt{\sysml@rev}%
+      {\fontsize{7}{9}\selectfont \sysml@title\quad rev \texttt{\sysml@rev}\par}%
     \fi
   \fi
 }
+
 \newcommand{\sysmlstamp}{%
-  \par\noindent{\fontsize{7}{9}\selectfont
-    \sysml@heading\par}%
+  \par\noindent\sysml@humancaption
 }
 
 \newcommand{\sysml@depthcutmessage}{%
@@ -1428,8 +1411,7 @@
       {\fontsize{7}{9}\selectfont Connections: \sysml@leg\par}%
     \fi
   \fi
-  {\fontsize{7}{9}\selectfont
-    \sysml@heading\par}%
+  \sysml@humancaption
 }
 
 \newcommand{\sysml@warntext}{%
