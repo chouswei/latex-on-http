@@ -410,6 +410,7 @@ def test_module_never_loads_pymupdf():
 
 
 def test_libraries_are_the_permissive_set_in_pyproject():
+    # Names stay in the test-only oracle group, never as a runtime project dep.
     text_ = (
         (Path(__file__).resolve().parents[2] / "pyproject.toml")
         .read_text(encoding="utf-8")

@@ -122,6 +122,10 @@ when it is not `/usr/bin/fuse-overlayfs`).
 sudo -u colophon -H bash -lc 'cd /opt/colophon && uv sync'
 ```
 
+That runtime sync installs the project dependencies only, plus the default
+`dev` group. It does not install the test-only `oracle` group (pdfminer-six,
+shapely, scipy). Tests and CI use `make install` (`uv sync --group oracle`).
+
 Preflight (non-zero if any required check fails; it does not stop or inspect
 other containers on the host beyond a list attempt on foreign sockets). A
 missing memory controller is a warning, not a failure. A missing `cpu` or
@@ -433,8 +437,9 @@ HTTP 408 `failTimeout`. A render failure is HTTP 422 `rejectRenderError`.
 ### Tests
 
 ```sh
-uv run pytest -vv
-uv run pytest -m podman -o addopts=    # needs rootless podman; skips without the image
+make test
+# or: uv run --group oracle pytest -vv
+uv run --group oracle pytest -m podman -o addopts=    # needs rootless podman; skips without the image
 ```
 
 Engine checks for `\write18` and Lua `os.execute` / `io.popen` run under

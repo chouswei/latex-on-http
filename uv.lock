@@ -408,13 +408,10 @@ dependencies = [
     { name = "hyrule" },
     { name = "importlib-metadata" },
     { name = "msgpack" },
-    { name = "pdfminer-six" },
     { name = "psutil" },
     { name = "pyzmq" },
     { name = "requests" },
-    { name = "scipy" },
     { name = "sentry-sdk", extra = ["flask"] },
-    { name = "shapely" },
     { name = "texlivemetadata" },
     { name = "urllib3" },
 ]
@@ -426,6 +423,11 @@ dev = [
     { name = "pdf2image" },
     { name = "pytest" },
     { name = "requests-futures" },
+]
+oracle = [
+    { name = "pdfminer-six" },
+    { name = "scipy" },
+    { name = "shapely" },
 ]
 
 [package.metadata]
@@ -442,13 +444,10 @@ requires-dist = [
     { name = "hyrule", specifier = ">=0.8.0" },
     { name = "importlib-metadata", specifier = ">=8.6.1" },
     { name = "msgpack", specifier = ">=1.2.1" },
-    { name = "pdfminer-six", specifier = ">=20250506" },
     { name = "psutil", specifier = ">=7.1.0" },
     { name = "pyzmq", specifier = ">=26.2.1" },
     { name = "requests", specifier = ">=2.32.3" },
-    { name = "scipy", specifier = ">=1.11" },
     { name = "sentry-sdk", extras = ["flask"], specifier = ">=2.22.0" },
-    { name = "shapely", specifier = ">=2.0" },
     { name = "texlivemetadata", specifier = ">=0.1.3" },
     { name = "urllib3", specifier = ">=2.7.0" },
 ]
@@ -460,6 +459,11 @@ dev = [
     { name = "pdf2image", specifier = ">=1.17.0" },
     { name = "pytest", specifier = ">=9.0.3" },
     { name = "requests-futures", specifier = ">=1.0.2" },
+]
+oracle = [
+    { name = "pdfminer-six", specifier = ">=20250506" },
+    { name = "scipy", specifier = ">=1.11" },
+    { name = "shapely", specifier = ">=2.0" },
 ]
 
 [[package]]

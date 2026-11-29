@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 2026-11-29 (oracle libs out of the worker runtime sync)
+
+* pdfminer-six, shapely and scipy move from `[project].dependencies` into the
+  test-only uv group `oracle`. They are not a default group, so the worker host
+  `uv sync` (and the image `uv sync --no-dev`) no longer install them. `make
+  install` and `make test` pass `--group oracle`. A test asserts the runtime
+  dependency set excludes them. The hash-pinned parity wheels in
+  `tests/requirements-pdfcheck-oracle.txt` are unchanged.
+
+
 ## 2026-11-29 (sysml-tikz re-vendor)
 
 * `sysml-tikz.sty` is re-vendored byte-for-byte from Endleaf
