@@ -52,11 +52,11 @@ def test_allowlist_accepts_sysml_tikz():
     assert "\\input{endleaf-type.tex}" in shell
 
 
-# Worker copy of Endleaf prototypes/sysml-layout/sysml-tikz.sty
-# fence SYSMLTIKZ-R32-CLEAR from Endleaf PR 58, on the upright-item and
-# human-header worker file, plus the SYSMLTIKZ-R33-FENCE text-overlap
-# fence and SYSMLTIKZ-R33-OUTSIDE port labels (ENDLEAF-R55).
-_ENDLEAF_STY_SHA256 = "84b3ad643c5ec84c0bb8af57f1043abbc1793129d0ecf12bd66517254bf09d56"
+# Endleaf prototypes/sysml-layout/sysml-tikz.sty at baf6925e (ENDLEAF-R73,
+# Endleaf #134), which is also the file on Endleaf main 6545ef4. Includes
+# SYSMLTIKZ-R32-CLEAR, SYSMLTIKZ-R33-FENCE and SYSMLTIKZ-R33-OUTSIDE
+# (ENDLEAF-R55), with Endleaf's upright reset and human caption.
+_ENDLEAF_STY_SHA256 = "d599830a50a912082ea22c89d8e270d921c87a711be2cce4458e09b5bedd3896"
 _PT_PER_MM = 72.27 / 25.4
 _BOX = re.compile(
     r"SYSMLBOX (\S+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)"
@@ -67,8 +67,7 @@ _ITEM_MARK = re.compile(
 _ORIGIN = re.compile(r"SYSMLORIGIN x=(-?[\d.]+)pt y=(-?[\d.]+)pt")
 _REVIEW = _ROOT / "tests/colophon/fixtures/review"
 _LAB = re.compile(
-    r"SYSMLLAB\s+(\S+)\s+fill=\S+\s+lx=\S+\s+ly=\S+\s+"
-    r"wx=\S+\s+ex=\S+\s+upright=([01])"
+    r"SYSMLLAB\s+(\S+)\s+fill=\S+\s+lx=\S+\s+ly=\S+"
 )
 
 
@@ -96,10 +95,12 @@ def test_vendored_style_matches_endleaf_and_requires_only_tikz():
 
 def test_style_keeps_item_text_upright_and_hides_header_chrome():
     text = _STY.read_text(encoding="utf-8")
-    assert r"\newcommand{\sysml@keepupright}" in text
+    assert r"\newcommand{\sysml@keepupright}" not in text
+    assert r"\newcommand{\sysml@heading}" not in text
+    assert r"wx=\sysml@wx" not in text
     assert r"\pgftransformresetnontranslations" in text
-    assert text.count(r"\sysml@keepupright") >= 3
-    assert r"\newcommand{\sysml@heading}" in text
+    assert text.count(r"\pgftransformresetnontranslations") >= 2
+    assert r"\newcommand{\sysml@humancaption}" in text
     assert r"title/.initial={}" in text
     assert r"View \texttt{\pgfkeysvalueof{/sysml/view}}" not in text
     assert r"overrides \texttt{\pgfkeysvalueof{/sysml/overrides}}" not in text
@@ -239,7 +240,7 @@ def _unwrap_log(log):
     return "\n".join(pieces)
 
 
-def _shipped_item_upright(log):
+def _shipped_item_labels(log):
     text = _unwrap_log(log)
     start = text.rfind("ENDLEAF_FIT_SHIP")
     if start < 0:
@@ -310,12 +311,8 @@ def test_flow_item_stays_upright_when_path_is_reversed(tmp_path):
         else completed.stdout.decode("utf-8", "replace")
     )
     assert completed.returncode == 0, log[-1500:]
-    items = [kind for kind, _upright in _shipped_item_upright(log) if kind == "item"]
-    upright = [
-        flag for kind, flag in _shipped_item_upright(log) if kind == "item"
-    ]
+    items = [kind for kind in _shipped_item_labels(log) if kind == "item"]
     assert items == ["item", "item"], log[-2000:]
-    assert upright == ["1", "1"], log[-2000:]
     if shutil.which("pdftotext"):
         extracted = subprocess.run(
             ["pdftotext", "-raw", str(tmp_path / "flow.pdf"), "-"],

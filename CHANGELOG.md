@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## 2026-11-29 (sysml-tikz re-vendor)
+
+* `sysml-tikz.sty` is re-vendored byte-for-byte from Endleaf
+  `prototypes/sysml-layout/sysml-tikz.sty` at
+  `baf6925eef247db3cd657049a9753b9e4203c3b1` (Endleaf #134, ENDLEAF-R73),
+  which is also the file on Endleaf main
+  `6545ef4a991b230c2bfdd020614513e43a15237a` (sha256
+  `d599830a50a912082ea22c89d8e270d921c87a711be2cce4458e09b5bedd3896`).
+  The previous worker fork (file sha256
+  `0e6787e199d7ad3b8613a54a564337b84d4fbe6e25cf58b0e1aeb20aa36f2788`,
+  test pin still at
+  `84b3ad643c5ec84c0bb8af57f1043abbc1793129d0ecf12bd66517254bf09d56`)
+  is dropped: `\sysml@keepupright`, the extra SYSMLLAB `wx` / `ex` /
+  `upright` fields, and `\sysml@heading` are gone. The file uses
+  Endleaf's `\pgftransformresetnontranslations` and
+  `\sysml@humancaption`. Tests and NOTICE follow the Endleaf file.
+
+
 ## 2026-11-28 (ENDLEAF-R82)
 
 * ENDLEAF-R82-IMPL: the PDF layout check in the worker image is the Rust binary

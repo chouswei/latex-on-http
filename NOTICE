@@ -97,12 +97,15 @@ compile service.
   `scale=` and tikzscale do not change it. Labels use `siunitx`. The style
   file is pure TeX.
 - `sysml-tikz.sty` is installed in the local texmf tree the same way.
-  It started as the Endleaf file `prototypes/sysml-layout/sysml-tikz.sty` at
-  commit `65baacff166cdee7b3393bc27a01e5d80ad1262f`.
-  This worker copy (sha256
-  `84b3ad643c5ec84c0bb8af57f1043abbc1793129d0ecf12bd66517254bf09d56`)
-  keeps item text page-upright on a reversed path and prints a title
-  plus optional revision id on the figure header. A flow item that
+  It is the Endleaf file `prototypes/sysml-layout/sysml-tikz.sty` at
+  commit `baf6925eef247db3cd657049a9753b9e4203c3b1` (Endleaf #134,
+  ENDLEAF-R73), which is also the file on Endleaf main
+  `6545ef4a991b230c2bfdd020614513e43a15237a` (sha256
+  `d599830a50a912082ea22c89d8e270d921c87a711be2cce4458e09b5bedd3896`).
+  Item text stays page-upright on a reversed path
+  (`\pgftransformresetnontranslations`, SYSMLTIKZ-R32-UPRIGHT) and a
+  title plus optional revision id print on the figure header
+  (`\sysml@humancaption`). A flow item that
   cannot sit clear of both ports is
   `Package sysml-tikz Error: flow item cannot sit clear of both ports`
   (SYSMLTIKZ-R32-CLEAR from Endleaf PR 58). The mark is not drawn.
