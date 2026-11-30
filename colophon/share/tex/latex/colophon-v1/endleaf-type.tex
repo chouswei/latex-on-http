@@ -33,6 +33,12 @@
   BoldFont=*-bold,
   BoldItalicFont=*-bolditalic,
 ]
+% ENDLEAF-R83-APOS. xeCJK files the typographic quotes U+2018 and U+2019
+% as CJK punctuation, so "agent's" (Pandoc writes U+2019) took a fullwidth
+% CJK glyph and its glue and read as "agent' s". The apostrophe and the
+% single quotes go in the Default class: they set in the body font with no
+% CJK glue. Every other CJK punctuation mark keeps its class and spacing.
+\xeCJKDeclareCharClass{Default}{"0027, "2018, "2019}
 % ENDLEAF-R59-TYPE. A math family in the Endleaf sans, so pgfplots tick
 % labels (math mode: digits, minus, 10^n) match the Heros axis labels
 % instead of falling back to Computer Modern. Body math is unchanged.
