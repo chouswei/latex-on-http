@@ -56,7 +56,8 @@ _tex = pytest.mark.skipif(_XELATEX is None, reason="xelatex is not installed")
 
 
 def _keep(path, name):
-    """Copy a PDF to ENDLEAF_TEST_ARTIFACTS with a 110 dpi PNG of each page."""
+    """Copy a PDF to ENDLEAF_TEST_ARTIFACTS with a 110 dpi PNG of each page and a 200 dpi
+    crop of the top of page 1."""
     out = os.environ.get("ENDLEAF_TEST_ARTIFACTS")
     if not out:
         return
@@ -65,6 +66,8 @@ def _keep(path, name):
     shutil.copy(path, dest / f"{name}.pdf")
     if shutil.which("pdftoppm"):
         subprocess.run(["pdftoppm", "-r", "110", "-png", str(path), str(dest / name)], check=False, timeout=60)
+        top = ["-r", "200", "-png", "-singlefile", "-f", "1", "-l", "1", "-x", "0", "-y", "0", "-W", "1654", "-H", "1000"]
+        subprocess.run(["pdftoppm", *top, str(path), str(dest / f"{name}-top")], check=False, timeout=60)
 
 
 def _markdown(tmp_path, source, output_format="pdf", lane="InstruMeasure"):
@@ -133,7 +136,8 @@ def _figures(page):
 
 
 def _gaps(rows, phrase):
-    """Left and right gap (pt) around the apostrophe in ``phrase``, and the word space before it.
+    """Distance (pt) from the letter before the apostrophe in ``phrase`` to the letter after it,
+    the word space at the yardstick, the font size and the apostrophe's font.
 
     The last real space in ``phrase`` is the yardstick, e.g. the one before "point" in
     "agent’s point". Line text
@@ -149,7 +153,10 @@ def _gaps(rows, phrase):
         apos = at + max(bare.find("’"), bare.find("'"))
         t, mark, s = chars[apos - 1], chars[apos], chars[apos + 1]
         space = chars[start].x0 - chars[start - 1].x1
-        return mark.x0 - t.x1, s.x0 - mark.x1, space, mark.fontname
+        # From the end of "t" to the start of "s": the apostrophe's whole advance plus any glue.
+        # A fullwidth CJK quote is one em wide with its ink at one side, so the gap hides inside
+        # its box; the advance shows it.
+        return s.x0 - t.x1, space, mark.size, mark.fontname
     raise AssertionError(f"{phrase!r} not found in {[r[0] for r in rows]}")
 
 
@@ -195,14 +202,15 @@ _USABILITY = (
 def _assert_apostrophes(rows):
     for word in ("agent’s point", "quote: an agent’s", "Straight: an agent's"):
         try:
-            left, right, space, font = _gaps(rows, word)
+            advance, space, size, font = _gaps(rows, word)
         except AssertionError:
             if word == "Straight: an agent's":
                 # Pandoc may still curl the escaped quote; the U+2019 cases carry the check.
                 continue
             raise
         assert space > 1.5, (word, space)
-        assert left < 0.3 * space and right < 0.3 * space, (word, left, right, space)
+        # Pagella's quote is 0.278 em; the CJK one was a full em (about four word spaces).
+        assert advance < 0.4 * size and advance < 1.5 * space, (word, advance, space, size)
         assert "CJK" not in font, (word, font)
 
 
@@ -242,6 +250,30 @@ def test_leading_heading_is_the_title_and_the_fence_stays_below(tmp_path):
     opening = next(r for r in rows if "pointofview" in r[0])
     assert figure_top < title[2][1], (figure_top, title[2])
     assert figure_top < opening[2][1], (figure_top, opening[2])
+
+
+# The source of the 2026-11-30 usability note, as sent.
+_NOTE = (
+    "# Bench pump note\n\n"
+    "A short Markdown note with one TikZ figure, used to check Endleaf from an agent's point of view.\n\n"
+    "The loop has a valve, a pump and a second valve in series.\n\n"
+    '```{.tikz caption="Pump loop" alt="Valve V-101, pump P-101 and valve V-102 in a horizontal line"}\n'
+    f"{_PUMP}\n```\n"
+)
+
+
+@_shell
+def test_usability_note_renders_title_prose_then_figure(tmp_path):
+    pdf = _markdown(tmp_path, _NOTE)
+    _keep(pdf, "r83-usability-note")
+    page, rows = _lines(pdf)
+    texts = [r[0] for r in rows]
+    assert texts[0] == "Benchpumpnote" and not _numbered(texts, "Bench pump note"), texts
+    advance, space, size, font = _gaps(rows, "agent’s point")
+    assert advance < 0.4 * size and "CJK" not in font, (advance, font)
+    figure_top = max(f.bbox[3] for f in _figures(page))
+    prose_bottom = min(r[2][1] for r in rows if "series" in r[0])
+    assert figure_top < prose_bottom
 
 
 @_shell
@@ -299,8 +331,8 @@ def test_fulldoc_apostrophe_is_one_word(tmp_path):
     _, rows = _lines(pdf)
     # TeX ligatures turn the typed ' into U+2019 in fulldoc.
     for word in ("agent’s point", "typed: an agent’s"):
-        left, right, space, font = _gaps(rows, word)
-        assert left < 0.3 * space and right < 0.3 * space, (word, left, right, space)
+        advance, space, size, font = _gaps(rows, word)
+        assert advance < 0.4 * size and advance < 1.5 * space, (word, advance, space, size)
         assert "CJK" not in font, (word, font)
     _assert_fullwidth(rows)
 
