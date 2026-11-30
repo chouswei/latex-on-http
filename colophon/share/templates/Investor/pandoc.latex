@@ -20,6 +20,9 @@ $if(endleaforientation)$\def\EndleafOrientation{$endleaforientation$}$endif$
   \fi
 }
 \makeatother
+% ENDLEAF-R83-FLOAT. A float never appears before its source position, so a
+% fence never sits above the title or the text that comes before it.
+\usepackage{flafter}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{hyperref}
@@ -33,7 +36,11 @@ $if(endleaforientation)$\def\EndleafOrientation{$endleaforientation$}$endif$
 \makeatother
 \newcommand{\EndleafLane}{Investor}
 $if(title)$
+% ENDLEAF-R83-TITLE. Only what the source gives: no empty author line and no
+% build date under the title.
 \title{$title$}
+\author{$for(author)$$author$$sep$ \and $endfor$}
+\date{$date$}
 $endif$
 \begin{document}
 $if(title)$

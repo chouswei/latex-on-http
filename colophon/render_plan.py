@@ -66,11 +66,15 @@ def xelatex_argv(tex_name):
 
 
 def _pandoc_base(source_path, job):
+    markdown = job.input_kind == "markdown"
     return [
         "pandoc",
         source_path,
         "--from",
-        "markdown" if job.input_kind == "markdown" else "latex",
+        "markdown" if markdown else "latex",
+        # ENDLEAF-R83-TITLE. A leading "# Title" is the title (Markdown only;
+        # Pandoc reads \section as a level-1 heading too).
+        *(("--lua-filter", f"{SHARE_ROOT}/title-heading.lua") if markdown else ()),
         "--lua-filter",
         f"{SHARE_ROOT}/lock-diagram.lua",
         "--lua-filter",
