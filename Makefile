@@ -2,7 +2,7 @@
 ## Running Python app ##
 ## -------------------------------
 install:
-	uv sync
+	uv sync --group oracle
 
 start:
 	uv run python -m colophon
@@ -72,10 +72,10 @@ set-permissions-migrations:
 ## Tests ##
 ## -------------------------------
 test:
-	uv run pytest -vv
+	uv run --group oracle pytest -vv
 
 test-x:
-	uv run pytest -vv -x
+	uv run --group oracle pytest -vv -x
 
 test-docker-compose: test-docker-compose-start
 	sleep 3
