@@ -28,18 +28,31 @@ _TEXINPUTS = os.pathsep.join(
 )
 
 
-def _type_ready():
-    if shutil.which("xelatex") is None or shutil.which("pdffonts") is None:
-        return False
+def _kpse_found(name):
+    """False when kpathsea is missing or does not find name. Safe at collection."""
     if shutil.which("kpsewhich") is None:
         return False
     found = subprocess.run(
-        ["kpsewhich", "texgyrepagella-regular.otf"],
+        ["kpsewhich", name],
         check=False,
         capture_output=True,
         text=True,
     )
     return found.returncode == 0 and bool(found.stdout.strip())
+
+
+def _type_ready():
+    if shutil.which("xelatex") is None or shutil.which("pdffonts") is None:
+        return False
+    return _kpse_found("texgyrepagella-regular.otf")
+
+
+def _math_ready():
+    return _type_ready() and _kpse_found("texgyrepagella-math.otf")
+
+
+def _plots_ready():
+    return _math_ready() and _kpse_found("pgfplots.sty")
 
 
 def test_templates_input_endleaf_type_after_cjk():
@@ -177,11 +190,7 @@ _MATH_BODY = (
 )
 
 
-@pytest.mark.skipif(not _type_ready(), reason="xelatex or TeX Gyre Pagella is not installed")
-@pytest.mark.skipif(
-    subprocess.run(["kpsewhich", "texgyrepagella-math.otf"], capture_output=True, text=True).stdout.strip() == "",
-    reason="TeX Gyre Pagella Math is not installed",
-)
+@pytest.mark.skipif(not _math_ready(), reason="xelatex or TeX Gyre Pagella Math is not installed")
 @pytest.mark.parametrize("template_id", ["document-shell", "fulldoc"])
 def test_body_math_is_pagella_math_not_computer_modern(tmp_path, template_id):
     """ENDLEAF-R88-MATH: inline and display math set in Pagella Math."""
@@ -191,11 +200,7 @@ def test_body_math_is_pagella_math_not_computer_modern(tmp_path, template_id):
     _assert_no_computer_modern(names, raw)
 
 
-@pytest.mark.skipif(not _type_ready(), reason="xelatex or TeX Gyre Pagella is not installed")
-@pytest.mark.skipif(
-    subprocess.run(["kpsewhich", "pgfplots.sty"], capture_output=True, text=True).stdout.strip() == "",
-    reason="pgfplots is not installed",
-)
+@pytest.mark.skipif(not _plots_ready(), reason="xelatex, Pagella Math or pgfplots is not installed")
 def test_plots_tick_labels_stay_heros_with_pagella_math(tmp_path):
     """ENDLEAF-R59-TYPE under R88: tick digits are Heros, not Pagella Math or CM.
 
