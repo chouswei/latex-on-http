@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 2026-12-01 (ENDLEAF-R88)
+
+* ENDLEAF-R88-MATH: `endleaf-type.tex` loads `unicode-math` and sets
+  `\setmathfont{texgyrepagella-math.otf}`, so body math on every template that
+  inputs the type stack is TeX Gyre Pagella Math, not Computer Modern.
+* ENDLEAF-R88-IMAGE: `container/Dockerfile.endleaf` installs Debian
+  `fonts-texgyre-math` and the bake checks `kpsewhich texgyrepagella-math.otf`
+  and `unicode-math.sty`. The CJK bake fixture now has inline and display math
+  and fails on a missing Pagella Math or any Computer Modern or Latin Modern face.
+  `unicode-math` already ships in `texlive-latex-recommended`. `package_set.txt`
+  and `packageSetHash` are unchanged.
+* ENDLEAF-R88-STACK: `unicode-math` joins `ALLOWED_PACKAGES` beside `fontspec` and `xeCJK` (type stack, not a sold package).
+* ENDLEAF-R88-R59: pgfplots tick labels stay in the Endleaf sans (Heros).
+* ENDLEAF-R88-VERIFY: `_body_type_error` now rejects any Computer Modern or
+  Latin Modern face, CMR7 and CMMI included (it allowed them as math), and the
+  `fulldoc` fixture has math so the check bites. New xelatex tests list Pagella
+  Math and no Computer Modern for `document-shell` and `fulldoc`, and Heros
+  tick labels for `plots`.
+
 ## 2026-11-29 (oracle libs out of the worker runtime sync)
 
 * pdfminer-six, shapely and scipy move from `[project].dependencies` into the

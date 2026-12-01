@@ -9,6 +9,10 @@
 % Body / headings: TeX Gyre Pagella (tgpagella). Not Computer Modern.
 % Diagram / UI labels: TeX Gyre Heros (tgheros) via \sffamily.
 % Canvas tokens / mono: TeX Gyre Cursor (tgcursor) via \ttfamily.
+% Body math (ENDLEAF-R88-MATH): TeX Gyre Pagella Math via unicode-math.
+% Not Computer Modern, not Latin Modern Math. unicode-math ships in
+% texlive-latex-recommended and the font in Debian fonts-texgyre-math, so
+% this adds no TeX package and packageSetHash does not change.
 % Figure labels stay at or above 7 pt; this file does not shrink type.
 \setmainfont{texgyrepagella}[
   Ligatures=TeX,
@@ -33,6 +37,11 @@
   BoldFont=*-bold,
   BoldItalicFont=*-bolditalic,
 ]
+% ENDLEAF-R88-MATH. One place for the math font: every template that inputs
+% this file gets Pagella Math. unicode-math follows the \setmainfont block
+% above, which it needs to size and match the text font.
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
 % ENDLEAF-R83-APOS. xeCJK files the typographic quotes U+2018 and U+2019
 % as CJK punctuation, so "agent's" (Pandoc writes U+2019) took a fullwidth
 % CJK glyph and its glue and read as "agent' s". The apostrophe and the
@@ -41,7 +50,8 @@
 \xeCJKDeclareCharClass{Default}{"0027, "2018, "2019}
 % ENDLEAF-R59-TYPE. A math family in the Endleaf sans, so pgfplots tick
 % labels (math mode: digits, minus, 10^n) match the Heros axis labels
-% instead of falling back to Computer Modern. Body math is unchanged.
+% instead of falling back to Computer Modern. Body math is Pagella Math
+% (ENDLEAF-R88-MATH above); only these tick labels stay in the sans.
 \DeclareSymbolFont{endleafsans}{TU}{\sfdefault}{m}{n}
 \makeatletter
 \AtBeginDocument{%

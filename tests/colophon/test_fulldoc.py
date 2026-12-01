@@ -122,6 +122,26 @@ _PDFONTS_CMR7 = (
     "NWVKSU+CMR7                          Type 1C           Builtin"
     "          yes yes yes     20  0"
 )
+_PDFONTS_CMEX = (
+    "QXLMBR+CMEX10                        Type 1C           Builtin"
+    "          yes yes yes     21  0"
+)
+_PDFONTS_CMSY = (
+    "QXLMBR+CMSY10                        Type 1C           Builtin"
+    "          yes yes yes     22  0"
+)
+_PDFONTS_PAGELLA_MATH = (
+    "ABCDEF+TeXGyrePagellaMath-Regular    CID Type 0C       Identity-H"
+    "       yes yes yes      6  0"
+)
+_PDFONTS_HEROS = (
+    "GHIJKL+TeXGyreHeros-Regular          CID Type 0C       Identity-H"
+    "       yes yes yes      7  0"
+)
+_PDFONTS_LMMATH = (
+    "BAAAAA+LatinModernMath-Regular       CID Type 0C       Identity-H"
+    "       yes yes yes      8  0"
+)
 _PDFONTS_CMR10 = (
     "AAAAAA+CMR10                         Type 1            Builtin"
     "          yes yes yes      1  0"
@@ -150,21 +170,25 @@ def test_body_type_ignores_the_subset_tag():
     assert body_cmr and "Computer Modern" in body_cmr
 
 
-def test_body_type_allows_cmr7_math_not_cmr10_or_latin_modern():
+def test_body_type_rejects_computer_modern_math_and_text():
+    """ENDLEAF-R88-MATH: Pagella Math is fine; any CM or Latin Modern face fails."""
     math_ok = _BODY_TYPE_ERROR(
-        list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, _PDFONTS_CMMI, _PDFONTS_CMR7]
+        list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, _PDFONTS_PAGELLA_MATH, _PDFONTS_HEROS]
     )
     assert math_ok is None
-    body_cmr = _BODY_TYPE_ERROR(
-        list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, _PDFONTS_CMR10]
-    )
-    assert body_cmr and "Computer Modern" in body_cmr
-    no_pagella = _BODY_TYPE_ERROR(list(_PDFONTS_HEADER) + [_PDFONTS_CMR7])
+    for row in (_PDFONTS_CMMI, _PDFONTS_CMR7, _PDFONTS_CMEX, _PDFONTS_CMSY, _PDFONTS_CMR10):
+        problem = _BODY_TYPE_ERROR(
+            list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, _PDFONTS_PAGELLA_MATH, row]
+        )
+        assert problem and "Computer Modern" in problem, row
+        # The same face behind a random subset tag still fails.
+        tagged = row.replace(row.split("+")[0], "NCMRNR")
+        assert _BODY_TYPE_ERROR(list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, tagged]), tagged
+    no_pagella = _BODY_TYPE_ERROR(list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA_MATH])
     assert no_pagella and "Pagella" in no_pagella
-    latin = _BODY_TYPE_ERROR(
-        list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, _PDFONTS_LMROMAN]
-    )
-    assert latin and "Latin Modern" in latin
+    for row in (_PDFONTS_LMROMAN, _PDFONTS_LMMATH):
+        latin = _BODY_TYPE_ERROR(list(_PDFONTS_HEADER) + [_PDFONTS_PAGELLA, row])
+        assert latin and "Latin Modern" in latin, row
 
 
 def test_fulldoc_html_and_docx_are_refused():
@@ -470,7 +494,7 @@ def test_fulldoc_fixture_compiles(tmp_path):
     assert fonts.returncode == 0, fonts.stderr
     rows = fonts.stdout.splitlines()
     if typed:
-        problem = _BODY_TYPE_ERROR(rows)
+        problem = _BODY_TYPE_ERROR(rows, require_math=True)
         assert problem is None, fonts.stdout
     else:
         assert rows[2:]

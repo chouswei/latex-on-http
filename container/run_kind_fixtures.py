@@ -175,8 +175,11 @@ def _pdf_pages(pdf):
     sys.exit("pdfinfo did not report Pages")
 
 
-# CMR7 is script-size math. CMR10, CMR12, and a bare cmr are body type.
-_CMR_BODY = re.compile(r"cmr(?![5-9])")
+# ENDLEAF-R88-MATH. Math is TeX Gyre Pagella Math, so no Computer Modern or
+# Latin Modern face is allowed anywhere: CMR/CMMI/CMSY/CMEX/CMBX and friends
+# (cm + letters + a size digit), lmroman, lmmath, latinmodern. Matched on the
+# font name without its subset tag.
+_CM_FONT = re.compile(r"^(cm[a-z]{1,3}\d|lm(roman|math|sans|mono)|latinmodern)")
 
 
 # A subset font name starts with a random six-letter tag (NCMRNR+TeXGyreCursor).
@@ -194,12 +197,11 @@ def _fonts_blob(rows):
     return "\n".join(names).lower().replace("-", "").replace(" ", "")
 
 
-def _body_type_error(lines):
-    """Return an error if body type is Computer Modern or Latin Modern.
+def _body_type_error(lines, require_math=False):
+    """Return an error if any font is Computer Modern or Latin Modern.
 
-    A font name may contain cmr only when the next character is one
-    digit 5-9 (CMR7). Pagella is required. lmroman and
-    latinmodernroman still fail.
+    Pagella is required. Math is Pagella Math (ENDLEAF-R88-MATH), so a CMMI,
+    CMR7, CMEX or CMSY face is as wrong as CMR10. The subset tag is ignored.
     """
     if len(lines) < 3 or "emb" not in lines[0]:
         return f"pdffonts output is unreadable: {lines!r}"
@@ -211,9 +213,11 @@ def _body_type_error(lines):
         if row.split()[-5] != "yes":
             return f"font is not embedded: {row}"
     blob = _fonts_blob(rows)
-    if "pagella" not in blob:
+    if not any("pagella" in n and "math" not in n for n in blob.splitlines()):
         return "PDF body is not TeX Gyre Pagella:\n" + "\n".join(lines)
-    if "lmroman" in blob or "latinmodernroman" in blob or _CMR_BODY.search(blob):
+    if require_math and "pagellamath" not in blob:
+        return "PDF math is not TeX Gyre Pagella Math:\n" + "\n".join(lines)
+    if any(_CM_FONT.match(line) for line in blob.splitlines()):
         return (
             "PDF still uses Computer Modern or Latin Modern Roman:\n"
             + "\n".join(lines)
@@ -236,7 +240,7 @@ def _assert_fonts_embedded(name, pdf):
     if completed.returncode != 0:
         sys.exit(completed.stderr.decode("utf-8", "replace") or "pdffonts failed")
     lines = completed.stdout.decode("utf-8", "replace").splitlines()
-    problem = _body_type_error(lines)
+    problem = _body_type_error(lines, require_math=True)
     if problem:
         sys.exit(f"{name} {problem}")
     print(f"{name} pdffonts", file=sys.stderr)

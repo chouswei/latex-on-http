@@ -46,8 +46,9 @@ packages are installed.
 Human-facing PDFs then `\input{endleaf-type.tex}` after fontspec and xeCJK.
 Body and headings are TeX Gyre Pagella (`tgpagella`), 10 pt on `fulldoc`
 and `document-shell`. Diagram and UI labels are TeX Gyre Heros (`tgheros`).
-Canvas tokens and mono are TeX Gyre Cursor (`tgcursor`). Figure labels stay
-at or above 7 pt. A sysml canvas wider than the portrait A4 text line at
+Canvas tokens and mono are TeX Gyre Cursor (`tgcursor`). Body math is TeX Gyre
+Pagella Math (`unicode-math`, `\setmathfont`); pgfplots tick labels stay in
+Heros. Figure labels stay at or above 7 pt. A sysml canvas wider than the portrait A4 text line at
 the declared body size is landscape A4 at that size; 7 pt is a floor, not
 a fit target. The template owns that geometry (`endleaf-fit.tex`). Callers
 do not send `\pdfpagewidth`. zh-TW still uses xeCJK with Noto Sans CJK TC;
@@ -55,13 +56,15 @@ this worker does not add a bilingual playbook.
 
 ### Type stack (Keeper / Devicor)
 
-The sandbox image must install Debian `tex-gyre` (and `fonts-texgyre`) so
+The sandbox image must install Debian `tex-gyre` and `fonts-texgyre` so
 kpathsea finds `texgyrepagella-regular.otf`, `texgyreheros-regular.otf`,
-and `texgyrecursor-regular.otf`. That input is not a TeX package, so
-`packageSetHash` does not change. After a live render, `pdffonts` on the
-PDF should list Pagella, Heros, and Cursor, not Computer Modern (`CMR`)
-for body type. Devicor can check that on the Pi the same way as other
-fixture smoke.
+and `texgyrecursor-regular.otf`, and Debian `fonts-texgyre-math` for
+`texgyrepagella-math.otf` (body math, ENDLEAF-R88-MATH). `unicode-math`
+already ships in `texlive-latex-recommended`; no new TeX collection is added.
+These inputs are fonts and type-stack packages, not sold diagram packages, so
+`packageSetHash` does not change. After a render, `pdffonts` on the
+PDF should list Pagella, Pagella Math, Heros, and Cursor, and no Computer
+Modern face (`CMR`, `CMMI`, `CMEX`, `CMSY`) or Latin Modern face. The image bake and the fixture smoke run that check.
 
 The required fixture set is the document shell plus P&ID, circuits, plots
 (a small 3D sample), chemistry, Gantt, floor plans, and SysML. Mermaid and D2

@@ -11,7 +11,9 @@
 # package `circuitikz`. TikZ is CTAN `pgf`. xeCJK is CTAN `xecjk`, shipped by
 # Debian bookworm `texlive-lang-cjk` as xeCJK.sty (kpathsea is case-sensitive).
 # TeX Gyre Pagella/Heros/Cursor come from Debian `tex-gyre` (OTF files
-# texgyrepagella-regular.otf and siblings). sysml-tikz.sty is vendored.
+# texgyrepagella-regular.otf and siblings). Body math is TeX Gyre Pagella Math
+# from Debian `fonts-texgyre-math` (texgyrepagella-math.otf), set by unicode-math
+# (already in texlive-latex-recommended). sysml-tikz.sty is vendored.
 # Its only \RequirePackage is tikz, already installed. The libraries it
 # loads (fit, backgrounds, decorations.markings,
 # shapes.geometric, shapes.multipart, plus positioning, calc, and arrows.meta)
@@ -64,6 +66,7 @@ RUN apt-get update -qq \
         texlive-fonts-recommended \
         tex-gyre \
         fonts-texgyre \
+        fonts-texgyre-math \
     && rm -rf /var/lib/apt/lists/*
 
 # circuitikz from CTAN, pinned by version and sha256. The zip layout is
@@ -182,6 +185,8 @@ RUN set -eu; \
     kpsewhich texgyrepagella-regular.otf; \
     kpsewhich texgyreheros-regular.otf; \
     kpsewhich texgyrecursor-regular.otf; \
+    kpsewhich texgyrepagella-math.otf; \
+    kpsewhich unicode-math.sty; \
     kpsewhich xeCJK.sty; \
     kpsewhich fontspec.sty; \
     kpsewhich tikzlibrarycircuits.pid.ISO14617.code.tex; \
@@ -195,7 +200,7 @@ RUN set -eu; \
       exit 1; \
     fi; \
     fc-list : family | grep -F "Noto Sans CJK TC"; \
-    sed 's/__BODY__/Body 繁體中文 {\\sffamily UI} {\\ttfamily token}/' \
+    sed 's/__BODY__/Body 繁體中文 {\\sffamily UI} {\\ttfamily token} $E=mc^2$ \\[\\int_0^1 x\\,dx\\]/' \
         /usr/local/share/colophon/templates/Weft/wrapper.tex > /tmp/cjk.tex; \
     cd /tmp; \
     xelatex -interaction=nonstopmode -halt-on-error cjk.tex; \
@@ -204,9 +209,11 @@ RUN set -eu; \
     grep -qi pagella /tmp/cjk-fonts.txt; \
     grep -qi heros /tmp/cjk-fonts.txt; \
     grep -qi cursor /tmp/cjk-fonts.txt; \
+    grep -qi pagellamath /tmp/cjk-fonts.txt; \
     grep -F "Noto" /tmp/cjk-fonts.txt; \
-    if grep -Eiq 'CMR|LMRoman|LatinModernRoman' /tmp/cjk-fonts.txt; then \
-      echo "cjk.pdf still uses Computer Modern or Latin Modern Roman"; \
+    if sed -E '1,2d; s/^[A-Z]{6}\+//' /tmp/cjk-fonts.txt | awk '{print $1}' \
+        | grep -Eiq '^(CM[A-Z]{1,3}[0-9]|LMRoman|LMMath|LatinModern)'; then \
+      echo "cjk.pdf still uses Computer Modern or Latin Modern (body or math)"; \
       cat /tmp/cjk-fonts.txt; \
       exit 1; \
     fi; \
