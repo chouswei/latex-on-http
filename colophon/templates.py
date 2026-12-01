@@ -46,6 +46,7 @@ ALLOWED_PACKAGES = frozenset(
     {
         "fontspec",
         "xeCJK",
+        "unicode-math",
         "graphicx",
         "booktabs",
         "longtable",
