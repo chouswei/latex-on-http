@@ -130,6 +130,7 @@ COPY colophon/share/tex/latex/colophon-v1/ /usr/local/share/texmf/tex/latex/colo
 COPY tests/colophon/fixtures/ /tmp/endleaf-fixtures/
 COPY container/check_fixture_refusals.py /tmp/endleaf-check-refusals.py
 COPY container/run_kind_fixtures.py /tmp/run_kind_fixtures.py
+COPY container/bake_picture_check.py /tmp/bake_picture_check.py
 COPY vendor/diagram/diagram.lua /usr/local/share/colophon/diagram.lua
 COPY colophon/share/ /usr/local/share/colophon/
 COPY colophon/ /opt/colophon/colophon/
@@ -229,20 +230,13 @@ RUN set -eu; \
     grep -F "1.50 m" /tmp/floorplan.txt; \
     grep -F "3 m2" /tmp/floorplan.txt; \
     grep -F "2.25 m2" /tmp/floorplan.txt; \
-    pdfinfo floorplan-two-room.pdf | grep -E '^Pages:'; \
-    pdftocairo -svg -f 1 -l 1 floorplan-two-room.pdf /tmp/picture-001.svg; \
-    pdftocairo -png -r 100 -singlefile -f 1 -l 1 floorplan-two-room.pdf /tmp/picture-001; \
-    test -s /tmp/picture-001.svg; \
-    test -s /tmp/picture-001.png; \
-    grep -q '<svg' /tmp/picture-001.svg; \
-    test "$(head -c 8 /tmp/picture-001.png | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a; \
-    rm -f /tmp/picture-001.svg /tmp/picture-001.png; \
+    python3 /tmp/bake_picture_check.py floorplan-two-room.pdf /tmp; \
     cd /tmp; \
     python3 /tmp/endleaf-check-refusals.py; \
     python3 /tmp/run_kind_fixtures.py --root /tmp/endleaf-fixtures/kinds; \
     rm -rf /tmp/endleaf-fixtures /tmp/packages-once.* /tmp/floorplan-two-room.* \
       /tmp/endleaf-tikzscale-once.tikz /tmp/endleaf-tikzscale-kind.tikz \
-      /tmp/endleaf-check-refusals.py /tmp/run_kind_fixtures.py /tmp/floorplan.txt \
+      /tmp/endleaf-check-refusals.py /tmp/run_kind_fixtures.py /tmp/bake_picture_check.py /tmp/floorplan.txt \
       /tmp/job.* /tmp/body.tex /tmp/input.* /tmp/out.*; \
     command -v pandoc; \
     command -v xelatex; \

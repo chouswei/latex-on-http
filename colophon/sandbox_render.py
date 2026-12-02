@@ -12,7 +12,7 @@ from pathlib import Path
 from colophon.diagnostics import first_tex_error, relocate_to_body
 from colophon.enums import JobRejected, parse_job
 from colophon.limits import OUTPUT_CAP_BYTES
-from colophon.pictures import PictureError, convert_pages
+from colophon.pictures import PictureError, convert_picture
 from colophon.pdf_pages import fulldoc_page_count, fulldoc_page_failure
 from colophon.settings import setting
 from colophon.layout_map import label_fit_line, layout_map_line, page_blocks, page_marks
@@ -326,9 +326,9 @@ def render_to_stdout(payload_bytes):
                 else:
                     _pdf_layout_check(job, data, final_pass(output), None, 0)
             # ENDLEAF-R89. svg and png: every PDF check above has run on the
-            # PDF; only now are the finished pages converted.
+            # PDF; only now is the finished page cropped and converted.
             if status == "ok" and job.output_format in ("svg", "png"):
-                zipped, message = convert_pages(
+                image, message = convert_picture(
                     plan.output_path,
                     job.output_format,
                     job.dpi,
@@ -345,7 +345,7 @@ def render_to_stdout(payload_bytes):
                         "fence": None,
                     }
                 else:
-                    data = zipped
+                    data = image
                     if len(data) > OUTPUT_CAP_BYTES:
                         status = "cap"
         except (OSError, RenderPlanError, PictureError):

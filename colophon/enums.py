@@ -11,7 +11,7 @@ from colophon.templates import TEMPLATES
 
 LANES = ("InstruMeasure", "Weft", "Investor")
 OUTPUT_FORMATS = ("pdf", "html", "docx", "svg", "png")
-# ENDLEAF-R89. svg and png are page pictures of the compiled PDF.
+# ENDLEAF-R89. svg and png: one cropped diagram of the compiled PDF.
 PICTURE_FORMATS = ("svg", "png")
 INPUT_KINDS = ("markdown", "tex")
 
@@ -19,9 +19,9 @@ _CONTENT_TYPES = {
     "pdf": "application/pdf",
     "html": "text/html; charset=utf-8",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    # ENDLEAF-R89. One zip, an entry per page.
-    "svg": "application/zip",
-    "png": "application/zip",
+    # ENDLEAF-R89. One cropped image, not a bundle.
+    "svg": "image/svg+xml",
+    "png": "image/png",
 }
 
 
@@ -85,10 +85,12 @@ def parse_job(payload):
         raise JobRejected("outputFormat")
     if not isinstance(template_id, str) or template_id not in TEMPLATES:
         raise JobRejected("templateId")
-    # ENDLEAF-R39-CAPS. HTML and DOCX are refused before a compile. svg and
-    # png are page pictures of the same PDF (ENDLEAF-R89) and are allowed.
-    if template_id == "fulldoc" and output_format in ("html", "docx"):
+    # ENDLEAF-R39-CAPS. HTML and DOCX are refused before a compile.
+    if template_id == "fulldoc" and output_format != "pdf":
         raise JobRejected("outputFormat")
+    # ENDLEAF-R89. svg and png export one diagram; a document is not one.
+    if template_id == "document-shell" and output_format in PICTURE_FORMATS:
+        raise JobRejected("outputFormat", "document-shell is not a diagram; send outputFormat pdf")
     if not isinstance(source, str) or source == "":
         raise JobRejected("body")
     # Absent means XeLaTeX. Any other value is a request for another engine.

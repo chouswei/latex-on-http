@@ -2,20 +2,24 @@
 
 ## 2026-12-02 (ENDLEAF-R89)
 
-* ENDLEAF-R89-FORMAT: `outputFormat` accepts `svg` and `png` for every template
-  except `stocklabel`; `fulldoc` takes them too. They share every PDF code path
-  (`JobSpec.makes_pdf`): template wrapping, Pandoc, aux pass, warnings, layout
-  map, PDF layout check, fulldoc page cap. One compile, then conversion.
+* ENDLEAF-R89-FORMAT: `outputFormat` accepts `svg` and `png` for the thirteen
+  diagram templates only. `fulldoc`, `document-shell` and `stocklabel` are
+  refused in `parse_job`. They share every PDF code path (`JobSpec.makes_pdf`):
+  one compile, every PDF check, then the crop.
+* ENDLEAF-R89-CROP: the PDF must have exactly one page (`failCapHit` otherwise,
+  and for a blank page). The ink box comes from a 150 dpi `pdftocairo` probe,
+  plus a `CROP_MARGIN_PT = 2` margin, clamped to the page.
 * ENDLEAF-R89-DPI: png `dpi` is an integer from 72 to 300, default 150;
-  `JobSpec.dpi` is None unless png. `dpi` with any other format is refused.
-* ENDLEAF-R89-WIRE: the reply is `application/zip` with `page-001.svg` or
-  `page-001.png` and so on, in page order. `colophon/pictures.py` reads
-  `pdfinfo` and converts with `pdftocairo` (png opaque white).
-* ENDLEAF-R89-PAGES: more than 8 pages, and a page over 20 million pixels at the
-  asked dpi, are `failCapHit` with a one-line Fix; nothing is converted.
-* ENDLEAF-R89-IMAGE: `container/Dockerfile.endleaf` keeps `poppler-utils` and the
-  bake renders one fixture to svg and png and fails on missing or empty output.
-  No new package; `package_set.txt` and `packageSetHash` are unchanged.
+  `JobSpec.dpi` is None unless png. `dpi` with any other format is refused. A
+  crop over 20 million pixels at the asked dpi is `failCapHit` with a Fix.
+  png is transparent (`-transp`); svg has no background.
+* ENDLEAF-R89-WIRE: the reply is one image, `image/png` or `image/svg+xml`
+  (svg: root width, height and viewBox rewritten to the crop). No bundle.
+  `colophon/pictures.py` does the probe, the PNG decode and the crop.
+* ENDLEAF-R89-IMAGE: `container/Dockerfile.endleaf` keeps `poppler-utils`; the
+  bake (`container/bake_picture_check.py`) crops one fixture to svg and png and
+  fails on missing, empty, non-image or paper-page-sized output. No new
+  package; `package_set.txt` and `packageSetHash` are unchanged.
 
 ## 2026-12-01 (ENDLEAF-R88)
 
