@@ -258,6 +258,7 @@ def test_render_deletes_both_pdfcheck_files_in_its_finally_block(tmp_path, monke
         template_id="document-shell",
         input_kind="markdown",
         output_format="pdf",
+        makes_pdf=True,
         source="x",
     )
     plan = SimpleNamespace(files={}, commands=[], output_path=str(out))

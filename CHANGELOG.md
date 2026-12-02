@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## 2026-12-02 (ENDLEAF-R89)
+
+* ENDLEAF-R89-FORMAT: `outputFormat` accepts `svg` and `png` for the thirteen
+  diagram templates only. `fulldoc`, `document-shell` and `stocklabel` are
+  refused in `parse_job`. They share every PDF code path (`JobSpec.makes_pdf`):
+  one compile, every PDF check, then the crop.
+* ENDLEAF-R89-CROP: the PDF must have exactly one page (`failCapHit` otherwise,
+  and for a blank page). The ink box comes from a 150 dpi `pdftocairo` probe,
+  plus a `CROP_MARGIN_PT = 2` margin, clamped to the page.
+* ENDLEAF-R89-DPI: png `dpi` is an integer from 72 to 300, default 150;
+  `JobSpec.dpi` is None unless png. `dpi` with any other format is refused. A
+  crop over 20 million pixels at the asked dpi is `failCapHit` with a Fix.
+  png is transparent (`-transp`); svg has no background.
+* ENDLEAF-R89-WIRE: the reply is one image, `image/png` or `image/svg+xml`
+  (svg: root width, height and viewBox rewritten to the crop). No bundle.
+  `colophon/pictures.py` does the probe, the PNG decode and the crop.
+* ENDLEAF-R89-IMAGE: `container/Dockerfile.endleaf` keeps `poppler-utils`; the
+  bake (`container/bake_picture_check.py`) crops one fixture to svg and png and
+  fails on missing, empty, non-image or paper-page-sized output. No new
+  package; `package_set.txt` and `packageSetHash` are unchanged.
+
 ## 2026-12-01 (ENDLEAF-R88)
 
 * ENDLEAF-R88-MATH: `endleaf-type.tex` loads `unicode-math` and sets

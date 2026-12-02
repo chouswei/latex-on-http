@@ -5,17 +5,23 @@
 
 from dataclasses import dataclass
 
+from colophon.limits import DPI_DEFAULT, DPI_MAX, DPI_MIN
 from colophon.source_policy import reject_forbidden_source
 from colophon.templates import TEMPLATES
 
 LANES = ("InstruMeasure", "Weft", "Investor")
-OUTPUT_FORMATS = ("pdf", "html", "docx")
+OUTPUT_FORMATS = ("pdf", "html", "docx", "svg", "png")
+# ENDLEAF-R89. svg and png: one cropped diagram of the compiled PDF.
+PICTURE_FORMATS = ("svg", "png")
 INPUT_KINDS = ("markdown", "tex")
 
 _CONTENT_TYPES = {
     "pdf": "application/pdf",
     "html": "text/html; charset=utf-8",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    # ENDLEAF-R89. One cropped image, not a bundle.
+    "svg": "image/svg+xml",
+    "png": "image/png",
 }
 
 
@@ -44,6 +50,13 @@ class JobSpec:
     orientation: str | None = None
     # ENDLEAF-R66-SIZE. stocklabel only: (widthMm, heightMm, marginXMm, marginYMm).
     label_size: tuple[float, float, float, float] | None = None
+    # ENDLEAF-R89-DPI. png only; 150 when png and not asked, None otherwise.
+    dpi: int | None = None
+
+    @property
+    def makes_pdf(self):
+        """True when the job compiles the PDF path: pdf, svg and png."""
+        return self.output_format in ("pdf", "svg", "png")
 
     @property
     def content_type(self):
@@ -75,6 +88,9 @@ def parse_job(payload):
     # ENDLEAF-R39-CAPS. HTML and DOCX are refused before a compile.
     if template_id == "fulldoc" and output_format != "pdf":
         raise JobRejected("outputFormat")
+    # ENDLEAF-R89. svg and png export one diagram; a document is not one.
+    if template_id == "document-shell" and output_format in PICTURE_FORMATS:
+        raise JobRejected("outputFormat", "document-shell is not a diagram; send outputFormat pdf")
     if not isinstance(source, str) or source == "":
         raise JobRejected("body")
     # Absent means XeLaTeX. Any other value is a request for another engine.
@@ -86,6 +102,7 @@ def parse_job(payload):
     reject_forbidden_source(source)
     if any(marker in source for marker in _RAW_PREAMBLE):
         raise JobRejected("preamble")
+    dpi = parse_dpi(payload, output_format)
     page_size = payload.get("pageSize", "a4")
     if page_size not in PAGE_SIZES:
         raise JobRejected("pageSize", "pageSize must be a4, letter or a3")
@@ -113,7 +130,24 @@ def parse_job(payload):
         page_size=page_size,
         orientation=orientation,
         label_size=label_size,
+        dpi=dpi,
     )
+
+
+def parse_dpi(payload, output_format):
+    """ENDLEAF-R89-DPI. ``None`` unless png; png defaults to 150.
+
+    An int from 72 to 300. A bool or a float is refused, and so is dpi
+    with any format but png.
+    """
+    if "dpi" not in payload or payload["dpi"] is None:
+        return DPI_DEFAULT if output_format == "png" else None
+    value = payload["dpi"]
+    if output_format != "png":
+        raise JobRejected("dpi", "dpi is for outputFormat png")
+    if isinstance(value, bool) or not isinstance(value, int) or not DPI_MIN <= value <= DPI_MAX:
+        raise JobRejected("dpi", f"dpi must be an integer from {DPI_MIN} to {DPI_MAX}")
+    return value
 
 
 # ENDLEAF-R66-SIZE. The gate owns the presets and the column rule; the
@@ -162,4 +196,6 @@ def job_payload(job):
     if job.label_size is not None:
         del payload["pageSize"]
         payload["labelSize"] = dict(zip(_LABEL_KEYS, job.label_size))
+    if job.dpi is not None:
+        payload["dpi"] = job.dpi
     return payload

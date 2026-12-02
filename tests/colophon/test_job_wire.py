@@ -47,7 +47,12 @@ def _jobs():
         if template_id == "stocklabel":
             # ENDLEAF-R66-SIZE. labelSize, never pageSize: test_stocklabel_r66.
             continue
-        formats = ("pdf",) if template_id == "fulldoc" else ("pdf", "html", "docx")
+        if template_id == "fulldoc":
+            formats = ("pdf",)
+        elif template_id == "document-shell":
+            formats = ("pdf", "html", "docx")
+        else:
+            formats = ("pdf", "html", "docx", "svg", "png")
         for output_format in formats:
             for size in PAGE_SIZES:
                 for orientation in (None,) + ORIENTATIONS:

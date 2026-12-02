@@ -371,11 +371,27 @@ ENDLEAF-R27. `POST /v1/jobs` accepts a JSON object with these fields:
 | Field | Required | Accepted value |
 | --- | --- | --- |
 | `lane` | yes | `InstruMeasure`, `Weft`, or `Investor` |
-| `outputFormat` | yes | `pdf`, `html`, or `docx` |
+| `outputFormat` | yes | `pdf`, `html`, `docx`, `svg`, or `png` |
+| `dpi` | no | png only: an integer from 72 to 300, default 150. Anything else, and `dpi` with another format, is HTTP 400 `rejectInvalidInput` `field` `dpi`. |
 | `templateId` | yes | `document-shell`, `pidcircuit`, `circuits`, `plots`, `chemistry`, `gantt`, `floorplan`, `sysml`, `fulldoc`, `tikzcd`, `forest`, `automata`, `mindmap`, `tikztiming`, or `bytefield` |
 | `body` | yes | A non-empty string. The document body only. |
 | `compiler` | no | Omitted, or the string `xelatex`. Any other value, including `lualatex`, is HTTP 400 `error` `rejectInvalidInput` `field` `compiler`. |
 | `pageSize` | no | Omitted, `a4`, or `letter`. Omitted means `a4`. Any other value is HTTP 400 `error` `rejectInvalidInput` `field` `pageSize` with a one-line `message`. |
+
+ENDLEAF-R89. `svg` and `png` export one cropped diagram for embedding. The
+worker compiles the same PDF as `pdf` and runs every PDF check on it. The PDF
+must have exactly one page. It reads the ink bounding box from a 150 dpi
+`pdftocairo` probe, adds a 2 pt margin (clamped to the page) and returns that
+crop as one image: `image/png` (transparent background, crop flags of
+`pdftocairo -transp`) or `image/svg+xml` (text as outlines, root `width`,
+`height` and `viewBox` set to the crop in pt). Only the thirteen diagram
+templates take them; `fulldoc`, `document-shell` and `stocklabel` are pdf
+(or html and docx) only. A render with more or fewer than one page, a blank
+page, or a crop over 20 million pixels at the asked `dpi` is `failCapHit` with
+a one-line Fix; nothing is converted. `poppler-utils` stays in the image for
+`pdfinfo` and `pdftocairo`; no other package is added and `packageSetHash` is
+unchanged. The image bake crops one diagram fixture to both formats and fails
+the build if either is missing, empty, not an image or paper-page sized.
 
 `input` and `inputKind` are not fields. Keys the gate also sends (`jobId`,
 `limits`, `shellEscape`, `networkEnabled`, `readOnlyRoot`, `runsAsRoot`,

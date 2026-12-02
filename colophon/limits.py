@@ -48,6 +48,14 @@ MAX_FENCES_PER_JOB = 5
 # ENDLEAF-R39-CAPS. fulldoc only. Not a GET /version limits field:
 # the existing cap set is unchanged.
 FULLDOC_MAX_PAGES = 16
+# ENDLEAF-R89. svg and png: exactly one page, cropped to its ink plus a fixed
+# margin, and at most 20 million pixels for the crop at the asked dpi. Not a
+# /version field.
+CROP_MARGIN_PT = 2
+PICTURE_MAX_PIXELS = 20_000_000
+DPI_MIN = 72
+DPI_MAX = 300
+DPI_DEFAULT = 150
 STDERR_KEEP_BYTES = 16 * 1024
 
 SHARE_ROOT = "/usr/local/share/colophon"

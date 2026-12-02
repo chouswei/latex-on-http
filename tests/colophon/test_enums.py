@@ -147,7 +147,7 @@ def test_http_rejects_unknown_lane(client, auth, runner):
 
 def test_http_rejects_unknown_format(client, auth):
     response = client.post(
-        "/v1/jobs", json=valid_body(outputFormat="svg"), headers=auth
+        "/v1/jobs", json=valid_body(outputFormat="odt"), headers=auth
     )
     assert response.status_code == 400
     assert response.get_json()["field"] == "outputFormat"
