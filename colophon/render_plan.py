@@ -97,7 +97,7 @@ def build_render_plan(job: JobSpec) -> RenderPlan:
     if not isinstance(job, JobSpec):
         raise RenderPlanError("job")
     files = {}
-    if job.input_kind == "tex" and job.output_format == "pdf":
+    if job.input_kind == "tex" and job.makes_pdf:
         wrapper = _template(job.lane, "wrapper.tex")
         # The sandbox reads the wrapper from the image and substitutes the body.
         files["/tmp/body.tex"] = job.source
@@ -117,7 +117,7 @@ def build_render_plan(job: JobSpec) -> RenderPlan:
         job.source, job.input_kind, job.output_format
     )
     command = _pandoc_base(source_name, job)
-    if job.output_format == "pdf":
+    if job.makes_pdf:
         output = "/tmp/out.pdf"
         # Pandoc 3 accepts only a known engine name here, not a path.
         # /usr/local/bin/xelatex is the no-shell-escape wrapper, and that

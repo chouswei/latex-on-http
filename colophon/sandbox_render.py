@@ -12,6 +12,7 @@ from pathlib import Path
 from colophon.diagnostics import first_tex_error, relocate_to_body
 from colophon.enums import JobRejected, parse_job
 from colophon.limits import OUTPUT_CAP_BYTES
+from colophon.pictures import PictureError, convert_pages
 from colophon.pdf_pages import fulldoc_page_count, fulldoc_page_failure
 from colophon.settings import setting
 from colophon.layout_map import label_fit_line, layout_map_line, page_blocks, page_marks
@@ -117,6 +118,12 @@ def _run(command):
         sys.stderr.buffer.write(completed.stdout[-8192:])
         raise RenderPlanError("command")
     return completed.stdout
+
+
+def _read_and_remove(path):
+    data = Path(path).read_bytes()
+    Path(path).unlink()
+    return data
 
 
 # ENDLEAF-R82-IFACE. The PDF layout checker is the Rust binary; the Python module
@@ -235,7 +242,7 @@ def render_to_stdout(payload_bytes):
                 if content is None:
                     continue
                 Path(path).write_text(content, encoding="utf-8")
-            if job.input_kind == "tex" and job.output_format == "pdf":
+            if job.input_kind == "tex" and job.makes_pdf:
                 wrapped, body_start = _wrap_tex(
                     job.template_id,
                     job.lane,
@@ -275,7 +282,7 @@ def render_to_stdout(payload_bytes):
             if (
                 status == "ok"
                 and job.input_kind == "markdown"
-                and job.output_format == "pdf"
+                and job.makes_pdf
             ):
                 layout = layout_line(layout_warnings(final_pass(output)))
                 if layout is not None:
@@ -285,7 +292,7 @@ def render_to_stdout(payload_bytes):
             if (
                 status == "ok"
                 and job.input_kind == "tex"
-                and job.output_format == "pdf"
+                and job.makes_pdf
             ):
                 line = tex_warn_line(count_tex_warnings(log))
                 if line is not None:
@@ -313,12 +320,35 @@ def render_to_stdout(payload_bytes):
                 if mapping is not None:
                     sys.stderr.write(mapping + "\n")
             # ENDLEAF-R81. PDF jobs only, after the final pass, before the PDF is returned.
-            if status == "ok" and job.output_format == "pdf":
+            if status == "ok" and job.makes_pdf:
                 if job.input_kind == "tex":
                     _pdf_layout_check(job, data, log, body_start, body_lines)
                 else:
                     _pdf_layout_check(job, data, final_pass(output), None, 0)
-        except (OSError, RenderPlanError):
+            # ENDLEAF-R89. svg and png: every PDF check above has run on the
+            # PDF; only now are the finished pages converted.
+            if status == "ok" and job.output_format in ("svg", "png"):
+                zipped, message = convert_pages(
+                    plan.output_path,
+                    job.output_format,
+                    job.dpi,
+                    lambda argv: _run(argv).decode("utf-8", "replace"),
+                    _read_and_remove,
+                )
+                if message is not None:
+                    status = "cap"
+                    diagnostic = {
+                        "engine": "tex",
+                        "message": message,
+                        "file": "job.tex",
+                        "line": None,
+                        "fence": None,
+                    }
+                else:
+                    data = zipped
+                    if len(data) > OUTPUT_CAP_BYTES:
+                        status = "cap"
+        except (OSError, RenderPlanError, PictureError):
             diagnostic = relocate_to_body(
                 first_tex_error(_collect_logs()), body_start, body_lines
             )
@@ -330,7 +360,7 @@ def render_to_stdout(payload_bytes):
                 PDFCHECK_PDF,
                 PDFCHECK_SIDECAR,
             ]
-            for pattern in ("*.log", "*.aux", "*.out", "*.toc", "*.xdv"):
+            for pattern in ("*.log", "*.aux", "*.out", "*.toc", "*.xdv", "picture-*"):
                 paths.extend(str(path) for path in Path("/tmp").glob(pattern))
             for path in paths:
                 try:

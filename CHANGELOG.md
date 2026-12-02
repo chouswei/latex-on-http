@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## 2026-12-02 (ENDLEAF-R89)
+
+* ENDLEAF-R89-FORMAT: `outputFormat` accepts `svg` and `png` for every template
+  except `stocklabel`; `fulldoc` takes them too. They share every PDF code path
+  (`JobSpec.makes_pdf`): template wrapping, Pandoc, aux pass, warnings, layout
+  map, PDF layout check, fulldoc page cap. One compile, then conversion.
+* ENDLEAF-R89-DPI: png `dpi` is an integer from 72 to 300, default 150;
+  `JobSpec.dpi` is None unless png. `dpi` with any other format is refused.
+* ENDLEAF-R89-WIRE: the reply is `application/zip` with `page-001.svg` or
+  `page-001.png` and so on, in page order. `colophon/pictures.py` reads
+  `pdfinfo` and converts with `pdftocairo` (png opaque white).
+* ENDLEAF-R89-PAGES: more than 8 pages, and a page over 20 million pixels at the
+  asked dpi, are `failCapHit` with a one-line Fix; nothing is converted.
+* ENDLEAF-R89-IMAGE: `container/Dockerfile.endleaf` keeps `poppler-utils` and the
+  bake renders one fixture to svg and png and fails on missing or empty output.
+  No new package; `package_set.txt` and `packageSetHash` are unchanged.
+
 ## 2026-12-01 (ENDLEAF-R88)
 
 * ENDLEAF-R88-MATH: `endleaf-type.tex` loads `unicode-math` and sets

@@ -229,6 +229,14 @@ RUN set -eu; \
     grep -F "1.50 m" /tmp/floorplan.txt; \
     grep -F "3 m2" /tmp/floorplan.txt; \
     grep -F "2.25 m2" /tmp/floorplan.txt; \
+    pdfinfo floorplan-two-room.pdf | grep -E '^Pages:'; \
+    pdftocairo -svg -f 1 -l 1 floorplan-two-room.pdf /tmp/picture-001.svg; \
+    pdftocairo -png -r 100 -singlefile -f 1 -l 1 floorplan-two-room.pdf /tmp/picture-001; \
+    test -s /tmp/picture-001.svg; \
+    test -s /tmp/picture-001.png; \
+    grep -q '<svg' /tmp/picture-001.svg; \
+    test "$(head -c 8 /tmp/picture-001.png | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a; \
+    rm -f /tmp/picture-001.svg /tmp/picture-001.png; \
     cd /tmp; \
     python3 /tmp/endleaf-check-refusals.py; \
     python3 /tmp/run_kind_fixtures.py --root /tmp/endleaf-fixtures/kinds; \
@@ -247,7 +255,7 @@ RUN set -eu; \
     done; \
     rm -f /tmp/reference.docx /tmp/stamp_reference_docx.py; \
     rm -f /usr/bin/tlmgr; \
-    apt-get purge -y curl poppler-utils; \
+    apt-get purge -y curl; \
     apt-get purge -y wget || true; \
     apt-get autoremove -y; \
     rm -rf /var/lib/apt/lists/*

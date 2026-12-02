@@ -371,11 +371,21 @@ ENDLEAF-R27. `POST /v1/jobs` accepts a JSON object with these fields:
 | Field | Required | Accepted value |
 | --- | --- | --- |
 | `lane` | yes | `InstruMeasure`, `Weft`, or `Investor` |
-| `outputFormat` | yes | `pdf`, `html`, or `docx` |
+| `outputFormat` | yes | `pdf`, `html`, `docx`, `svg`, or `png` |
+| `dpi` | no | png only: an integer from 72 to 300, default 150. Anything else, and `dpi` with another format, is HTTP 400 `rejectInvalidInput` `field` `dpi`. |
 | `templateId` | yes | `document-shell`, `pidcircuit`, `circuits`, `plots`, `chemistry`, `gantt`, `floorplan`, `sysml`, `fulldoc`, `tikzcd`, `forest`, `automata`, `mindmap`, `tikztiming`, or `bytefield` |
 | `body` | yes | A non-empty string. The document body only. |
 | `compiler` | no | Omitted, or the string `xelatex`. Any other value, including `lualatex`, is HTTP 400 `error` `rejectInvalidInput` `field` `compiler`. |
 | `pageSize` | no | Omitted, `a4`, or `letter`. Omitted means `a4`. Any other value is HTTP 400 `error` `rejectInvalidInput` `field` `pageSize` with a one-line `message`. |
+
+ENDLEAF-R89. `svg` and `png` compile the same PDF as `pdf`, run every PDF
+check on it, then convert each page with `pdftocairo`. The reply is
+`application/zip` with one entry per page (`page-001.svg` or `page-001.png`,
+in page order, nothing else). More than 8 pages, or a png page over 20 million
+pixels at the asked `dpi`, is `failCapHit` with a one-line Fix. Every template
+except `stocklabel` (pdf only) takes both. `poppler-utils` stays in the image
+for `pdfinfo` and `pdftocairo`; no other package is added and `packageSetHash`
+is unchanged.
 
 `input` and `inputKind` are not fields. Keys the gate also sends (`jobId`,
 `limits`, `shellEscape`, `networkEnabled`, `readOnlyRoot`, `runsAsRoot`,
