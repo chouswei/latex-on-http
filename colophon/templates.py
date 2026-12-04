@@ -91,6 +91,8 @@ ALLOWED_INPUTS = frozenset(
         "endleaf-layout.tex",
         "endleaf-pageblock.tex",
         "endleaf-label.tex",
+        "endleaf-pid.tex",
+        "endleaf-sheet.tex",
     }
 )
 

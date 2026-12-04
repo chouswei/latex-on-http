@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## 2026-12-04 (ENDLEAF-R91)
+
+* ENDLEAF-R91-PID: new kernel file `endleaf-pid.tex` (TikZ styles only, no new
+  package or library), input after the PID library by
+  `colophon-v1-preamble.tex` and `endleaf-kinds.tex`: `pid process`, `pid
+  signal`, `pid mechanical`, `pid open`, `pid junction`, `pid flow` (optional
+  position, default 0.5; one arrowhead, strokes no line) and `pid off sheet`
+  (ISO 14617 reference arrow, label above). A picture's own style of the same
+  name still wins. Delegated product decision, 2026-12-04.
+* ENDLEAF-R91: pid instrument, a built-in node style in `endleaf-pid.tex`: a
+  circle, 0.4 pt line, 10 mm minimum size, 2 pt inner sep, centred, \small,
+  so `\node[pid instrument] {LI\\101};` draws the tag inside the bubble (ISA
+  style). `measurement device` is unchanged. Delegated product decision,
+  2026-12-04.
+* ENDLEAF-R91-SHEET: new kernel file `endleaf-sheet.tex`, input by the
+  `fulldoc` preamble only, after the fit and layout files:
+  `\EndleafSheetMeta`, environments `EndleafSheet`, `EndleafSheetNotes` and
+  `EndleafTagIndex`, and `\EndleafPidLegend`. Each is its own landscape page
+  on the pinned ENDLEAF-R80 landscape margins, closed by a ruled title block
+  strip (type `\small`, 7 pt floor); the picture is centred above the strip and
+  shrinks only while its smallest type stays at 7 pt or more. Page numbers
+  continue and the page after the set is portrait again.
+* ENDLEAF-R91-INPUTS: both files join `ALLOWED_INPUTS`. `packageSetHash` is
+  unchanged. Tests: `tests/colophon/test_sheets_r91.py`.
+* ENDLEAF-R91: a sheet picture that cannot fit its space at 7 pt logs ENDLEAF_WIDE_PICTURE (width or height).
+
 ## 2026-12-02 (ENDLEAF-R89)
 
 * ENDLEAF-R89-FORMAT: `outputFormat` accepts `svg` and `png` for the thirteen

@@ -1,0 +1,159 @@
+% Copyright (C) 2026 Inkmirage (Endleaf render worker modifications)
+% SPDX-License-Identifier: AGPL-3.0-or-later
+%
+% ENDLEAF-R91-SHEET. Drawing-sheet pages for a multi-sheet P&ID set, for
+% the fulldoc template only. Kernel primitives only: this file is not a
+% package, so packageSetHash does not change. Input it after endleaf-fit.tex
+% and endleaf-layout.tex: it reuses their landscape machinery (the pinned
+% ENDLEAF-R80 landscape margins, the page that ships landscape and the
+% portrait geometry that follows it) and endleaf-pid.tex's styles.
+%
+%   \EndleafSheetMeta{doc title}{revision}{date}{prepared by or empty}
+%   \begin{EndleafSheet}{n}{N}{sheet title}      body = one picture
+%   \begin{EndleafSheetNotes}{n}{N}{sheet title} body = \item lines
+%   \begin{EndleafTagIndex}                      body = rows  tag & kind & n & model \\
+%   \EndleafPidLegend
+%
+% Each of them is its own landscape page, closed by a ruled title block
+% strip at the bottom of the text block (type \small, never below 7 pt):
+% doc title, sheet title, "Sheet n of N" ("Sheet n of N, notes", "Tag
+% index"), revision, date and "Prepared by ..." when given. The page
+% counter is never reset. The page after the set is portrait again. The
+% per-page text block line (ENDLEAF_PAGEBLOCK) comes from
+% endleaf-pageblock.tex at shipout. The values are plain text (the gate
+% escapes them). At most 30 index rows per page; the gate splits.
+\makeatletter
+\gdef\elsh@doc{}\gdef\elsh@rev{}\gdef\elsh@date{}\gdef\elsh@prep{}
+\newcommand\EndleafSheetMeta[4]{%
+  \gdef\elsh@doc{#1}\gdef\elsh@rev{#2}\gdef\elsh@date{#3}\gdef\elsh@prep{#4}}
+\newbox\elsh@pic
+\newbox\elsh@cap
+\newbox\elsh@strip
+\newbox\elsh@page
+\newdimen\elsh@bodyht
+\newdimen\elsh@gap
+\elsh@gap=8pt
+\newif\ifelsh@legendshown
+\def\elsh@meta@line{%
+  \elsh@rev
+  \ifx\elsh@rev\@empty\else\ifx\elsh@date\@empty\else,\ \fi\fi
+  \elsh@date}
+% \elsh@mkstrip{sheet title}{label}: the ruled title block in \elsh@strip.
+\def\elsh@mkstrip#1#2{%
+  \setbox\elsh@strip\vbox{%
+    \hsize=\textwidth
+    \small
+    \hrule height 0.6pt\vskip 3pt
+    \hbox to\hsize{%
+      \parbox[t]{0.62\hsize}{\raggedright\textbf{\elsh@doc}\par #1}%
+      \hfil
+      \parbox[t]{0.36\hsize}{\raggedleft #2\par\elsh@meta@line
+        \ifx\elsh@prep\@empty\else\par Prepared by \elsh@prep\fi}}%
+    \vskip 3pt\hrule height 0.4pt}%
+}
+% A new landscape page: the pinned landscape geometry is set now (the page
+% is empty after \clearpage) and the page ships landscape; the portrait
+% geometry returns after it (endleaf-fit.tex's \@outputpage).
+\def\elsh@open#1#2{%
+  \clearpage
+  \elfit@setlandscape
+  \global\elfit@shiplandtrue
+  \elsh@mkstrip{#1}{#2}%
+  \elsh@bodyht=\dimexpr\textheight-\ht\elsh@strip-\dp\elsh@strip-\elsh@gap\relax
+}
+% Close the page: the body box (set to the body height) above the strip.
+\def\elsh@shipbody{%
+  \setbox\elsh@page\vbox to\textheight{%
+    \box\elsh@pic
+    \vskip\elsh@gap
+    \nointerlineskip\box\elsh@strip}%
+  \par\nointerlineskip\box\elsh@page
+  \clearpage}
+% A tikz picture inside a sheet is captured, not typeset, so that its natural
+% size can be fitted to the space above the strip (ENDLEAF-R91-SHEET).
+\def\elsh@captikz{%
+    \elfit@endtikzpicture
+  \egroup
+  \global\setbox\elsh@cap\box\elfit@plainbox
+}
+% Fit: shrink only while the smallest type in the picture stays at 7 pt or
+% more (\ellay@minfs from endleaf-layout.tex, 99 = no text seen); a picture
+% wide or tall that cannot fit at that floor is set at it and logs ENDLEAF_WIDE_PICTURE.
+\newcount\elsh@n
+\def\elsh@fit{%
+  \ifvoid\elsh@cap
+    \setbox\elsh@cap\hbox{\box\elsh@pic}%
+  \fi
+  \global\advance\elsh@n\@ne
+  \Gscale@div\elsh@sw{\textwidth}{\wd\elsh@cap}%
+  \Gscale@div\elsh@sh{\elsh@bodyht}{\dimexpr\ht\elsh@cap+\dp\elsh@cap\relax}%
+  \ifdim\elsh@sh\p@<\elsh@sw\p@\let\elsh@sw\elsh@sh\fi
+  \ifdefined\ellay@minfs\let\elsh@fs\ellay@minfs\else\def\elsh@fs{99}\fi
+  \Gscale@div\elsh@sf{7\p@}{\elsh@fs\p@}%
+  \ifdim\elsh@sw\p@<\elsh@sf\p@\let\elsh@sw\elsh@sf\fi
+  \ifdim\elsh@sw\p@>\p@\def\elsh@sw{1}\fi
+  \typeout{ENDLEAF_SHEETFIT \the\elsh@n\space\the\wd\elsh@cap\space\the\textwidth\space\elsh@sw}%
+  \ifdim\elsh@sw\p@<\p@
+    \setbox\elsh@cap\hbox{\scalebox{\elsh@sw}{\box\elsh@cap}}%
+  \fi
+  \ifdim\wd\elsh@cap>\textwidth
+    \typeout{ENDLEAF_WIDE_PICTURE width=\the\wd\elsh@cap\space line=\the\textwidth}%
+  \fi
+  \ifdim\dimexpr\ht\elsh@cap+\dp\elsh@cap\relax>\elsh@bodyht \typeout{ENDLEAF_WIDE_PICTURE height=\the\dimexpr\ht\elsh@cap+\dp\elsh@cap\relax\space space=\the\elsh@bodyht}\fi
+  \setbox\elsh@pic\vbox to\elsh@bodyht{\vfuzz=\maxdimen\hfuzz=\maxdimen
+    \vss\hbox to\textwidth{\hss\box\elsh@cap\hss}\vss}%
+}
+\newenvironment{EndleafSheet}[3]{%
+  \elsh@open{#3}{Sheet #1 of #2}%
+  \global\setbox\elsh@cap\box\voidb@x
+  \let\endtikzpicture\elsh@captikz
+  \let\endcircuitikz\elsh@captikz
+  \setbox\elsh@pic\vbox\bgroup\hsize=\textwidth\hfuzz=\maxdimen\noindent\ignorespaces
+}{%
+  \par\egroup
+  \elsh@fit
+  \elsh@shipbody
+}
+\newenvironment{EndleafSheetNotes}[3]{%
+  \elsh@open{#3}{Sheet #1 of #2, notes}%
+  \setbox\elsh@pic\vbox to\elsh@bodyht\bgroup\hsize=\textwidth\normalsize
+    \noindent{\large\bfseries Sheet #1 notes: #3\par}\vskip 6pt
+    \begin{enumerate}%
+}{%
+    \end{enumerate}\vss
+  \egroup
+  \elsh@shipbody
+}
+% One small drawing for the legend; the originals of the fit wrappers, so a
+% legend drawing is not logged or fitted as a sheet picture.
+\def\elsh@leg#1#2{%
+  \hbox{\elfit@tikzpicture[baseline=-2.5pt]#1\elfit@endtikzpicture
+    \kern4pt #2}}
+\newcommand\EndleafPidLegend{%
+  \begingroup\small\noindent
+  \hbox to\textwidth{%
+    \elsh@leg{\draw[pid process](0,0)--(0.9,0);}{Process line}\hfil
+    \elsh@leg{\draw[pid signal](0,0)--(0.9,0);}{Signal line}\hfil
+    \elsh@leg{\draw[pid mechanical](0,0)--(0.9,0);}{Mechanical link}\hfil
+    \elsh@leg{\node[pid open]{TBD};}{Open value marker}\hfil
+    \elsh@leg{\draw[pid process](0,0)--(0.6,0);\node[pid junction]at(0.3,0){};}{Junction}\hfil
+    \elsh@leg{\draw[pid process](0,0)--(0.9,0);\draw[pid flow](0,0)--(0.9,0);}{Flow marker}\hfil
+    \elsh@leg{\node[reference ISO14617 graphic]{};}{Off-sheet connector}}%
+  \par\endgroup}
+\newenvironment{EndleafTagIndex}{%
+  \elsh@open{Tag index}{Tag index}%
+  \setbox\elsh@pic\vbox to\elsh@bodyht\bgroup\hsize=\textwidth\normalsize
+    \noindent{\large\bfseries Tag index\par}\vskip 6pt
+    \ifelsh@legendshown\else
+      \global\elsh@legendshowntrue
+      \EndleafPidLegend\vskip 8pt
+    \fi
+    \footnotesize\renewcommand\arraystretch{1}\raggedright
+    \noindent\begin{tabular}{@{}p{.2\textwidth}p{.17\textwidth}p{.07\textwidth}p{.5\textwidth}@{}}
+    \textbf{Tag}&\textbf{Kind}&\textbf{Sheet}&\textbf{Model element}\\\hline
+}{%
+    \end{tabular}\vss
+  \egroup
+  \elsh@shipbody
+}
+\makeatother
