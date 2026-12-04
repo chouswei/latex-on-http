@@ -9,7 +9,7 @@
 %   pid process     solid process line, 0.8 pt
 %   pid signal      dashed signal line, 0.4 pt
 %   pid mechanical  dash dot mechanical link, 0.4 pt
-%   pid open        dashed box node, \small, 1.5 pt inner sep (open value)
+%   pid open        dashed box node, \small, 3 pt inner sep (open value)
 %   pid junction    filled 3 pt dot node
 %   pid flow=pos    one flow arrowhead at that fraction of the path (default
 %                   0.5); the path itself is not stroked
@@ -21,7 +21,7 @@
   pid signal/.style={draw, dashed, line width=0.4pt},
   pid mechanical/.style={draw, dash pattern=on 4pt off 1.5pt on 0.8pt off 1.5pt,
     line width=0.4pt},
-  pid open/.style={draw, dashed, line width=0.4pt, rectangle, inner sep=1.5pt,
+  pid open/.style={draw, dashed, line width=0.4pt, rectangle, inner sep=3pt,
     font=\small},
   pid junction/.style={circle, fill, draw=none, inner sep=0pt,
     minimum size=3pt},
