@@ -78,7 +78,7 @@
 }
 % Fit: shrink only while the smallest type in the picture stays at 7 pt or
 % more (\ellay@minfs from endleaf-layout.tex, 99 = no text seen); a picture
-% that cannot fit at that floor is set at it and logs ENDLEAF_WIDE_PICTURE.
+% wide or tall that cannot fit at that floor is set at it and logs ENDLEAF_WIDE_PICTURE.
 \newcount\elsh@n
 \def\elsh@fit{%
   \ifvoid\elsh@cap
@@ -99,6 +99,7 @@
   \ifdim\wd\elsh@cap>\textwidth
     \typeout{ENDLEAF_WIDE_PICTURE width=\the\wd\elsh@cap\space line=\the\textwidth}%
   \fi
+  \ifdim\dimexpr\ht\elsh@cap+\dp\elsh@cap\relax>\elsh@bodyht \typeout{ENDLEAF_WIDE_PICTURE height=\the\dimexpr\ht\elsh@cap+\dp\elsh@cap\relax\space space=\the\elsh@bodyht}\fi
   \setbox\elsh@pic\vbox to\elsh@bodyht{\vfuzz=\maxdimen\hfuzz=\maxdimen
     \vss\hbox to\textwidth{\hss\box\elsh@cap\hss}\vss}%
 }

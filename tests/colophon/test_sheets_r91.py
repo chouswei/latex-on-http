@@ -234,3 +234,18 @@ def test_thirty_index_rows_and_a_legend_fit_one_page(tmp_path):
     assert "Overfull \\vbox" not in log and "Overfull \\hbox" not in log
     text = _page_text(pdf, 1)
     assert "P-030" in text and "Process line" in text
+
+
+@_NEEDS_TEX
+def test_tall_picture_at_the_floor_logs_wide_picture_height(tmp_path):
+    body = (
+        "\\EndleafSheetMeta{Set}{rev-1}{2026-12-04}{}\n"
+        "\\begin{EndleafSheet}{1}{1}{Tall section}\n"
+        "\\begin{tikzpicture}[x=1mm,y=1mm]\n"
+        "  \\draw (0,0) rectangle (20,400);\n"
+        "  \\node[font=\\fontsize{7}{8.4}\\selectfont] at (10,200) {Tank T-201};\n"
+        "\\end{tikzpicture}\n"
+        "\\end{EndleafSheet}\n"
+    )
+    _pdf, log = _xelatex(tmp_path, compose("fulldoc", "lane-a", body, _OWNED))
+    assert "ENDLEAF_WIDE_PICTURE height=" in log

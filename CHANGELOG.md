@@ -24,6 +24,7 @@
   continue and the page after the set is portrait again.
 * ENDLEAF-R91-INPUTS: both files join `ALLOWED_INPUTS`. `packageSetHash` is
   unchanged. Tests: `tests/colophon/test_sheets_r91.py`.
+* ENDLEAF-R91: a sheet picture that cannot fit its space at 7 pt logs ENDLEAF_WIDE_PICTURE (width or height).
 
 ## 2026-12-02 (ENDLEAF-R89)
 
