@@ -10,7 +10,7 @@
   (ISO 14617 reference arrow, label above). A picture's own style of the same
   name still wins. Delegated product decision, 2026-12-04.
 * ENDLEAF-R91: pid instrument, a built-in node style in `endleaf-pid.tex`: a
-  circle, 0.4 pt line, 9 mm minimum size, 0.5 pt inner sep, centred, \small,
+  circle, 0.4 pt line, 10 mm minimum size, 2 pt inner sep, centred, \small,
   so `\node[pid instrument] {LI\\101};` draws the tag inside the bubble (ISA
   style). `measurement device` is unchanged. Delegated product decision,
   2026-12-04.

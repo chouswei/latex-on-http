@@ -11,7 +11,7 @@
 %   pid mechanical  dash dot mechanical link, 0.4 pt
 %   pid open        dashed box node, \small, 3 pt inner sep (open value)
 %   pid junction    filled 3 pt dot node
-%   pid instrument  circle node with the tag inside (letters over loop number), \small, 9 mm
+%   pid instrument  circle node with the tag inside (letters over loop number), \small, 10 mm
 %   pid flow=pos    one flow arrowhead at that fraction of the path (default
 %                   0.5); the path itself is not stroked
 %   pid off sheet=label  ISO 14617 reference arrow, label above, anchor west
@@ -24,7 +24,7 @@
     line width=0.4pt},
   pid open/.style={draw, dashed, line width=0.4pt, rectangle, inner sep=3pt,
     font=\small},
-  pid instrument/.style={circle, draw, line width=0.4pt, minimum size=9mm, inner sep=0.5pt, align=center, font=\small},
+  pid instrument/.style={circle, draw, line width=0.4pt, minimum size=10mm, inner sep=2pt, align=center, font=\small},
   pid junction/.style={circle, fill, draw=none, inner sep=0pt,
     minimum size=3pt},
   pid flow/.style={draw=none,
