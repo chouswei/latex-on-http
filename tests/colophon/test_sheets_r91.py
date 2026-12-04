@@ -124,6 +124,7 @@ _PID_BODY = r"""
   \node[pid open] at (4,1) {open};
   \node[pid junction] at (1.5,0) {};
   \node[pid off sheet=to sheet 2] at (4,0) {};
+  \node[pid instrument] at (6,1) {LI\\101};
 \end{tikzpicture}
 """
 
