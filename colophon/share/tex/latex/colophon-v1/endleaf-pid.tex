@@ -1,0 +1,34 @@
+% Copyright (C) 2026 Inkmirage (Endleaf render worker modifications)
+% SPDX-License-Identifier: AGPL-3.0-or-later
+%
+% ENDLEAF-R91-PID. Built-in P&ID line and marker styles, so a drawing does
+% not carry its own copy of the same snippet. TikZ styles only: no package,
+% no TikZ library (the PID library and decorations.markings are already
+% loaded when this file is input). Input it after the PID library. This file
+% is not a package, so packageSetHash does not change. It typesets nothing.
+%   pid process     solid process line, 0.8 pt
+%   pid signal      dashed signal line, 0.4 pt
+%   pid mechanical  dash dot mechanical link, 0.4 pt
+%   pid open        dashed box node, \small, 1.5 pt inner sep (open value)
+%   pid junction    filled 3 pt dot node
+%   pid flow=pos    one flow arrowhead at that fraction of the path (default
+%                   0.5); the path itself is not stroked
+%   pid off sheet=label  ISO 14617 reference arrow, label above, anchor west
+% A picture that defines a style of the same name in its own options wins
+% (plain TikZ override). Every glyph is \small or larger (7 pt floor).
+\tikzset{
+  pid process/.style={draw, solid, line width=0.8pt},
+  pid signal/.style={draw, dashed, line width=0.4pt},
+  pid mechanical/.style={draw, dash pattern=on 4pt off 1.5pt on 0.8pt off 1.5pt,
+    line width=0.4pt},
+  pid open/.style={draw, dashed, line width=0.4pt, rectangle, inner sep=1.5pt,
+    font=\small},
+  pid junction/.style={circle, fill, draw=none, inner sep=0pt,
+    minimum size=3pt},
+  pid flow/.style={draw=none,
+    postaction={decorate, decoration={markings,
+      mark=at position #1 with {\arrow[black, fill=black]{Stealth[length=2.4mm, width=1.8mm]}}}}},
+  pid flow/.default=0.5,
+  pid off sheet/.style={reference ISO14617 graphic, anchor=west,
+    info={[above, font=\small]#1}},
+}
