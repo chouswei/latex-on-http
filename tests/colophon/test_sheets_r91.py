@@ -17,7 +17,7 @@ _OWNED = _ROOT / "colophon/share/templates/owned"
 _SHARE = _ROOT / "colophon/share/tex/latex/colophon-v1"
 _PID = _SHARE / "endleaf-pid.tex"
 _SHEET = _SHARE / "endleaf-sheet.tex"
-_PAGES_DIR = Path("/workspace/endleaf-r91/worker-pages")
+_PAGES_ENV = "ENDLEAF_TEST_PAGES_DIR"
 _TEXINPUTS = os.pathsep.join(
     (
         str(_SHARE),
@@ -201,10 +201,13 @@ def test_sheet_set_compiles_landscape_then_portrait(tmp_path):
     # every glyph at or above 7 pt: the checker's own word boxes are not needed,
     # pdffonts-free check is the source scan plus the fit log
     assert "ENDLEAF_WIDE_PICTURE" not in log
-    if shutil.which("pdftoppm"):
-        _PAGES_DIR.mkdir(parents=True, exist_ok=True)
+    # Page images are written only when a directory is named in the env var.
+    pages_dir = os.environ.get(_PAGES_ENV)
+    if pages_dir and shutil.which("pdftoppm"):
+        out = Path(pages_dir)
+        out.mkdir(parents=True, exist_ok=True)
         subprocess.run(
-            ["pdftoppm", "-r", "110", "-png", str(pdf), str(_PAGES_DIR / "page")],
+            ["pdftoppm", "-r", "110", "-png", str(pdf), str(out / "page")],
             check=True,
         )
 
